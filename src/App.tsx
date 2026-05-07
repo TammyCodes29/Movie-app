@@ -11,9 +11,11 @@ function App() {
 
   const [movies, setMovies] = useState<Movie[]>([]);
   const[searchQuery, setSearchQuery] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     const fetchMovies = async () => {
+      setIsLoading(true);
       try {
         const response = await fetch(`https://api.themoviedb.org/3/movie/popular?api_key=${import.meta.env.VITE_TMDB_API_KEY}&language=en-US&page=1`);
         const data = await response.json();
@@ -21,6 +23,8 @@ function App() {
         setMovies(data.results);
       } catch (error) {
         console.error("Failed to fetch movies", error);
+      } finally {
+        setIsLoading(false);
       }
     }
     fetchMovies();
@@ -29,6 +33,7 @@ function App() {
   const searchMovies = async (e: React.FormEvent<HTMLFormElement>) => {
     // 1. Stop the page from refreshing on submit
     e.preventDefault();
+    setIsLoading(true);
     
     // 2. Fetch the searched movies using our searchQuery state
     try {
@@ -39,6 +44,8 @@ function App() {
       setMovies(data.results);
     } catch (error) {
       console.error("Failed to search movies:", error);
+    } finally {
+      setIsLoading(false);
     }
   };
   return (
@@ -58,11 +65,17 @@ function App() {
           Search
         </button>
       </form>
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 p-10">
-        {movies.map((movie) => (
-          <MovieCard key={movie.id} movie={movie} />
-        ))}
-      </div>
+      {isLoading ? (
+        <div className="text-center text-gray-400">Loading movies...</div>
+      ) : movies.length === 0 ? (
+        <p className="text-center text-gray-400">No movies found.</p>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 p-10">
+          {movies.map((movie) => (
+            <MovieCard key={movie.id} movie={movie} />
+          ))}
+        </div>
+      )}
     </div>
   )
 }
