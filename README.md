@@ -71,3 +71,22 @@ export default defineConfig([
   },
 ])
 ```
+
+## Running this project (local)
+
+1. Copy `.env.example` to `.env` at the project root and set your TMDB API key:
+
+```
+VITE_TMDB_API_KEY=your_tmdb_api_key_here
+```
+
+2. Install dependencies and start the dev server:
+
+```bash
+npm install
+npm run dev
+```
+
+The app uses The Movie Database (TMDB) API. Sign up at https://www.themoviedb.org/ to get a key. The key should be set as `VITE_TMDB_API_KEY` in your `.env` file so Vite exposes it to the client.
+
+Important: Do not commit your `.env` to source control. Add `.env` to `.gitignore` (already included), and if you've already committed a key, rotate it and remove the file from the repository history (e.g., `git rm --cached .env` then commit).
