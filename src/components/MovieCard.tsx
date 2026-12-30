@@ -1,38 +1,92 @@
+import { useState } from "react";
+import type { Movie } from "../api";
+
 interface MovieCardProps {
-  movie: {
-    title: string;
-    id: number;
-    poster_path?: string | null;
-    overview?: string;
-  };
+  movie: Movie;
+  isSaved: boolean;
+  onOpen: (movie: Movie) => void;
+  onToggleWatchlist: (movie: Movie) => void;
 }
 
-const MovieCard = ({ movie }: MovieCardProps) => {
-  const poster = movie.poster_path ? `https://image.tmdb.org/t/p/w500${movie.poster_path}` : undefined;
-  const description = movie.overview && movie.overview.trim().length > 0 ? movie.overview : "No description available.";
+function getTitle(movie: Movie) {
+  return movie.title ?? movie.name ?? "Untitled";
+}
+
+function MovieCard({ movie, isSaved, onOpen, onToggleWatchlist }: MovieCardProps) {
+  const [posterFailed, setPosterFailed] = useState(false);
+  const title = getTitle(movie);
+  const poster =
+    movie.poster_path && !posterFailed
+      ? `https://image.tmdb.org/t/p/w500${movie.poster_path}`
+      : null;
+  const releaseDate = movie.release_date ?? movie.first_air_date;
 
   return (
-    <article className="group overflow-hidden rounded-2xl border border-white/10 bg-slate-900/80 shadow-xl transition duration-300 hover:-translate-y-1 hover:shadow-2xl">
-      <div className="relative h-72 w-full overflow-hidden bg-slate-800">
+    <article className="movie-card">
+      <div className="movie-poster">
         {poster ? (
-          <img src={poster} alt={movie.title} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+          <img
+            src={poster}
+            alt={`${title} poster`}
+            loading="lazy"
+            onError={() => setPosterFailed(true)}
+          />
         ) : (
-          <div className="flex h-full items-center justify-center text-sm text-gray-400">No image available</div>
+          <div className="poster-placeholder" aria-label="Poster unavailable">
+            <span>F</span>
+            <small>FRAME / TITLE</small>
+          </div>
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent" />
-      </div>
-
-      <div className="p-4">
-        <div className="flex items-start justify-between gap-3">
-          <h3 className="text-lg font-semibold text-white">{movie.title}</h3>
-          <span className="rounded-full border border-blue-400/20 bg-blue-400/10 px-2.5 py-1 text-[11px] font-medium uppercase tracking-[0.2em] text-blue-300">
-            Movie
-          </span>
+        <button
+          className="poster-open"
+          type="button"
+          onClick={() => onOpen(movie)}
+          aria-label={`View details for ${title}`}
+        />
+        <div className="poster-actions">
+          <button
+            className={`poster-action${isSaved ? " is-saved" : ""}`}
+            type="button"
+            onClick={() => onToggleWatchlist(movie)}
+            aria-label={`${isSaved ? "Remove" : "Add"} ${title} ${isSaved ? "from" : "to"} your watchlist`}
+            aria-pressed={isSaved}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 20.2 4.8 13.4a4.8 4.8 0 0 1 6.8-6.8L12 7l.4-.4a4.8 4.8 0 0 1 6.8 6.8L12 20.2Z" />
+            </svg>
+          </button>
+          <button
+            className="poster-action details-action"
+            type="button"
+            onClick={() => onOpen(movie)}
+            aria-label={`More details about ${title}`}
+          >
+            <span aria-hidden="true">↗</span>
+          </button>
         </div>
-        <p className="mt-2 text-sm text-gray-300 max-h-20 overflow-hidden">{description}</p>
+        {movie.vote_average !== undefined && movie.vote_average > 0 && (
+          <span className="rating-badge">
+            <span aria-hidden="true">★</span> {movie.vote_average.toFixed(1)}
+          </span>
+        )}
+      </div>
+      <div className="movie-card-info">
+        <button
+          className="movie-title"
+          type="button"
+          onClick={() => onOpen(movie)}
+          title={title}
+        >
+          {title}
+        </button>
+        <div className="movie-card-meta">
+          <span>{releaseDate ? releaseDate.slice(0, 4) : "Coming soon"}</span>
+          <span className="meta-separator" aria-hidden="true">·</span>
+          <span>{movie.media_type === "tv" ? "Series" : "Film"}</span>
+        </div>
       </div>
     </article>
   );
-};
+}
 
 export default MovieCard;

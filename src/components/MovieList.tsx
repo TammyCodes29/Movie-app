@@ -1,52 +1,92 @@
-import React from "react";
+import type { Movie } from "../api";
+import MovieCard from "./MovieCard";
 
-interface Movie {
-  id: number;
-  title: string;
-  poster_path?: string | null;
-  overview?: string;
-}
-
-interface Props {
+interface MovieListProps {
   movies: Movie[];
   isLoading: boolean;
   error: string | null;
-  renderItem: (m: Movie) => React.ReactNode;
+  onRetry: () => void;
+  onOpen: (movie: Movie) => void;
+  onToggleWatchlist: (movie: Movie) => void;
+  isSaved: (movie: Movie) => boolean;
+  isWatchlist: boolean;
+  onBrowse: () => void;
 }
 
-const MovieList: React.FC<Props> = ({ movies, isLoading, error, renderItem }) => {
-  if (isLoading) {
+function MovieList({
+  movies,
+  isLoading,
+  error,
+  onRetry,
+  onOpen,
+  onToggleWatchlist,
+  isSaved,
+  isWatchlist,
+  onBrowse,
+}: MovieListProps) {
+  if (isLoading && movies.length === 0) {
     return (
-      <div className="rounded-2xl border border-white/10 bg-white/10 p-10 text-center text-gray-300 shadow-inner">
-        <p className="text-lg font-medium">Loading movies...</p>
-        <p className="mt-2 text-sm text-gray-400">Fetching the latest picks for you.</p>
+      <div className="movie-grid" aria-label="Loading titles" aria-busy="true">
+        {Array.from({ length: 10 }, (_, index) => (
+          <div className="movie-skeleton" key={index}>
+            <div className="skeleton-poster" />
+            <div className="skeleton-line" />
+            <div className="skeleton-line short" />
+          </div>
+        ))}
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="rounded-2xl border border-red-400/30 bg-red-500/10 p-10 text-center text-red-200 shadow-inner">
-        <p className="text-lg font-medium">We hit a snag</p>
-        <p className="mt-2 text-sm text-red-300">{error}</p>
+      <div className="empty-state error-state" role="alert">
+        <span className="empty-icon" aria-hidden="true">!</span>
+        <p className="section-kicker">THAT'S A PLOT TWIST</p>
+        <h3>We couldn't load this collection.</h3>
+        <p>{error}</p>
+        <button className="secondary-button" type="button" onClick={onRetry}>
+          Try again
+        </button>
       </div>
     );
   }
 
-  if (!movies || movies.length === 0) {
+  if (movies.length === 0) {
     return (
-      <div className="rounded-2xl border border-white/10 bg-white/10 p-10 text-center text-gray-300 shadow-inner">
-        <p className="text-lg font-medium">No movies found</p>
-        <p className="mt-2 text-sm text-gray-400">Try another title or clear the search.</p>
+      <div className="empty-state">
+        <span className="empty-icon" aria-hidden="true">{isWatchlist ? "♡" : "⌕"}</span>
+        <p className="section-kicker">
+          {isWatchlist ? "YOUR LIST IS WAITING" : "NO MATCHES THIS TIME"}
+        </p>
+        <h3>{isWatchlist ? "A blank slate, for now." : "Nothing on this reel."}</h3>
+        <p>
+          {isWatchlist
+            ? "Save the films and series you want to remember. They’ll be right here."
+            : "Try another title or genre and we’ll take another look."}
+        </p>
+        {isWatchlist && (
+          <button className="secondary-button" type="button" onClick={onBrowse}>
+            Find something to watch
+          </button>
+        )}
       </div>
     );
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-      {movies.map((m) => renderItem(m))}
+    <div className="movie-grid">
+      {movies.map((movie) => (
+        <MovieCard
+          key={`${movie.media_type ?? "movie"}-${movie.id}`}
+          movie={movie}
+          isSaved={isSaved(movie)}
+          onOpen={onOpen}
+          onToggleWatchlist={onToggleWatchlist}
+        />
+      ))}
     </div>
   );
-};
+}
 
 export default MovieList;
