@@ -5,16 +5,17 @@
 
 # Movie Discovery Application
 
-A feature-rich movie discovery platform that fetches and displays real-time film data from the TMDB API with secure environment variable management and type-safe architecture.
+Frame is a responsive movie and series discovery app built with React and TypeScript. It uses TMDB for catalog data and keeps sign-in intentionally out of scope while the UI is being reviewed.
 
 ## ✨ Features
 
-- Real-time movie data from TMDB API
-- Secure API key management with environment variables
-- Type-safe API response handling with TypeScript interfaces
-- Responsive grid layout with loading states
-- Error boundary handling for failed requests
-- Reusable movie card components
+- Discover trending movies and series, or browse by media type and genre
+- Debounced cross-catalog search, sorting, and paginated results
+- Save titles to a browser-local watchlist (no account required)
+- View title details and play available YouTube trailers
+- Responsive layouts with loading, empty, error, and retry states
+- Keyboard-accessible navigation, cards, and detail dialog
+- Type-safe TMDB API response handling
 
 ## 🛠️ Tech Stack
 
@@ -59,8 +60,12 @@ npm run dev
 3. Request an API key
 4. Add it to your .env file
 
+> Vite exposes `VITE_` variables in the browser bundle. For a production deployment, proxy TMDB requests through a server-side endpoint if the API credential must remain private.
+
+Authentication is not connected yet; the current watchlist is stored in the browser and is specific to that browser.
+
 ## Key Learning Outcomes
 - Integrated third-party REST APIs with React
 - Implemented TypeScript interfaces for external data structures
-- Built error boundaries and loading state management
+- Built loading, empty, error, and retry states
 - Created reusable component architecture
